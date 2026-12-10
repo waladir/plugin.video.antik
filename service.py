@@ -7,19 +7,30 @@ import xbmcaddon
 
 from resources.lib.iptvsc import generate_epg
 from resources.lib.quality import QualityPlayer
+from resources.lib.archive_proxy import ArchiveProxy
 
 addon = xbmcaddon.Addon()
 monitor = xbmc.Monitor()
 quality_player = QualityPlayer()
 
+archive_proxy = ArchiveProxy()
+try:
+    archive_proxy.start()
+except Exception as e:
+    xbmc.log('Antik TV > archive proxy failed to start: ' + str(e), xbmc.LOGERROR)
+
 xbmc.log('Antik TV > service started', xbmc.LOGINFO)
+
+def stop_service():
+    archive_proxy.stop()
+    sys.exit()
 
 if addon.getSetting('disabled_scheduler') == 'true':
     monitor.waitForAbort()
-    sys.exit()
+    stop_service()
 
 if monitor.waitForAbort(60):
-    sys.exit()
+    stop_service()
 if not addon.getSetting('epg_interval'):
     interval = 12*60*60
 else:
@@ -44,4 +55,5 @@ while not monitor.abortRequested():
     if monitor.waitForAbort(1):
         break
 
+archive_proxy.stop()
 addon = None
