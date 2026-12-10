@@ -14,6 +14,7 @@ from resources.lib.epg import get_channel_epg
 from resources.lib.utils import get_api_url, get_isa_version, get_kodi_version, ua
 from resources.lib.channels import Channels
 from resources.lib.quality import apply_to_listitem as apply_quality
+from resources.lib.archive_proxy import get_proxy_url
 
 if len(sys.argv) > 1:
     _handle = int(sys.argv[1])
@@ -100,17 +101,25 @@ def play_archive(id, start, stop):
     post = {'channelIdentifier' : id, 'showStart' : start, 'showStop' : stop}
     response = api.call_api(api = 'archive/verify', data = post, method = 'post', cookies = session.get_cookies())
     if 'showIdentifier' in response and len(response['showIdentifier']) > 0:
-        url = get_api_url() + 'archive/playShow/' + response['showIdentifier']
-        cookies = '; '.join(f'{name}={value}' for name, value in session.get_cookies().items())
-        headers = urlencode({'Cookie': cookies, 'User-Agent': ua, 'Referer': 'https://webtv.tv'})
-        list_item = xbmcgui.ListItem(path = url + '|' + headers)
+        # segment tokens are single-use, the local proxy (service.py) supplies fresh ones so seeking works
+        proxy_url = get_proxy_url(response['showIdentifier'])
+        if proxy_url is not None:
+            list_item = xbmcgui.ListItem(path = proxy_url)
+            headers = None
+        else:
+            url = get_api_url() + 'archive/playShow/' + response['showIdentifier']
+            cookies = '; '.join(f'{name}={value}' for name, value in session.get_cookies().items())
+            headers = urlencode({'Cookie': cookies, 'User-Agent': ua, 'Referer': 'https://webtv.tv'})
+            list_item = xbmcgui.ListItem(path = url + '|' + headers)
         if 'radio' not in channels_list[id] or channels_list[id]['radio'] == 0:
             list_item.setProperty('inputstream', 'inputstream.adaptive')
-            list_item.setProperty('inputstream.adaptive.manifest_headers', headers)
-            list_item.setProperty('inputstream.adaptive.stream_headers', headers)
+            if headers is not None:
+                list_item.setProperty('inputstream.adaptive.manifest_headers', headers)
+                list_item.setProperty('inputstream.adaptive.stream_headers', headers)
             if kodi < 21:
                 list_item.setProperty('inputstream.adaptive.manifest_type', 'hls')
-        list_item.setContentLookup(False)       
+        list_item.setMimeType('application/vnd.apple.mpegurl')
+        list_item.setContentLookup(False)
         xbmcplugin.setResolvedUrl(_handle, True, list_item)
     else:
         xbmcgui.Dialog().notification('Antik TV', addon.getLocalizedString(300218), xbmcgui.NOTIFICATION_ERROR, 5000)
