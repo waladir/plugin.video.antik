@@ -1,3 +1,7 @@
+v1.2.2 (29.12.2026)
+- doplnění tagu u rádií v playlistu
+- úprava přehrávání live streamu
+
 v1.2.1 (13.12.2026)
 - úprava přehrávání archivu, která řeší problémy s přetáčením (od RikudouSage)
 
@@ -10,7 +14,3 @@ v1.1.9 (5.11.2026)
 
 v1.1.8 (13.10.2026)
 - úprava posílání cookies (Kodi 22)
-
-v1.1.7 (9.8.2026)
-- rozšíření počtu dnů pro generování EPG (20/14)
-- možnost filtrování kanálů pro EPG

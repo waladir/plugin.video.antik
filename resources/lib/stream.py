@@ -41,7 +41,6 @@ def play_live(id):
 
     if 'data' in response and 'streams' in response['data'] and len(response['data']['streams']) > 0:
         url = response['data']['streams'][0]['url']
-        
         list_item = xbmcgui.ListItem()
         uses_isa = False
         if response['data']['streams'][0]['playlist'] == 'm3u8':
@@ -56,21 +55,22 @@ def play_live(id):
             if kodi < 21:
                 list_item.setProperty('inputstream.adaptive.manifest_type', 'mpd')
             list_item.setMimeType('application/dash+xml')
-            
+        headers = f"Referer=https://webtv.tv&User-Agent={ua}"
         if uses_isa:
             apply_quality(list_item)
-            stream_headers = "Referer=https://webtv.tv&User-Agent=" + ua
+            stream_headers = urlencode({'Referer': 'https://webtv.tv', 'User-Agent': ua})
             list_item.setProperty('inputstream.adaptive.stream_headers', stream_headers)
-            if kodi < 21:
-                list_item.setProperty('inputstream.adaptive.manifest_headers', stream_headers)
+            list_item.setProperty('inputstream.adaptive.manifest_update_parameter', f"|{headers}")
+            if kodi >= 22:
+                list_item.setProperty('inputstream.adaptive.common_headers', stream_headers)
+            else:
+                list_item.setProperty('inputstream.adaptive.manifest_headers', stream_headers) 
 
         if 'drm' in response['data']['streams'][0]:
             license_url = 'https://drm.antik.sk/widevine/key'
             drm_headers = urlencode({'Content-Type': 'application/octet-stream', 'User-Agent': ua})
-            
             if isa >= 22:
-                drm_config = {
-                    'com.widevine.alpha': {'license': {'server_url': license_url, 'req_headers': drm_headers}}}
+                drm_config = {'com.widevine.alpha': {'license': {'server_url': license_url, 'req_headers': drm_headers}}}
                 list_item.setProperty('inputstream.adaptive.drm', json.dumps(drm_config))
             elif isa >= 21.5:
                 list_item.setProperty('inputstream.adaptive.drm_legacy', f'com.widevine.alpha|{license_url}|{drm_headers}')
@@ -78,9 +78,6 @@ def play_live(id):
                 list_item.setProperty('inputstream.adaptive.license_type', 'com.widevine.alpha')
                 list_item.setProperty('inputstream.adaptive.license_key', f'{license_url}||R{{SSM}}|{drm_headers}')
 
-        headers = f"Referer=https://webtv.tv&User-Agent={ua}"
-        list_item.setProperty('inputstream.adaptive.stream_headers', headers)
-        list_item.setProperty('inputstream.adaptive.manifest_update_parameter', f"|{headers}")
         if kodi >= 21:
             url = f"{url}|{headers}"
         

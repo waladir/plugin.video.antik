@@ -60,19 +60,24 @@ def generate_playlist(output_file = ''):
         else:
             file.write(bytearray(('#EXTM3U\n').encode('utf-8')))
             for number in sorted(channels_list.keys()):  
+                if channels_list[number]['radio'] == 1:
+                    print(channels_list[number]['name'] + ' is radio')
+                    radio = 'radio="true"'
+                else:
+                    radio = ''
                 if addon.getSetting('use_picons_server') == 'true':
                     logo = 'http://' + addon.getSetting('picons_server_ip') + ':' + addon.getSetting('picons_server_port') + '/picons/' + quote(channels_list[number]['name'])
                 else:
                     logo = channels_list[number]['logo']
                     if logo is None:
                         logo = ''
-                if 'archive' not in channels_list[number] or channels_list[number]['archive'] == True:                    
+                if 'archive' not in channels_list[number] or channels_list[number]['archive'] == True:   
                     if addon.getSetting('catchup_mode') == 'default':
-                        line = '#EXTINF:-1 catchup="default" catchup-days="7" catchup-source="plugin://' + plugin_id + '/?action=iptsc_play_stream&id=' + str(channels_list[number]['id']) + '&catchup_start_ts={utc}&catchup_end_ts={utcend}" tvg-chno="' + str(number) + '" tvg-id="' + channels_list[number]['name'] + '" tvh-epg="0" tvg-logo="' + logo + '",' + channels_list[number]['name']
+                        line = '#EXTINF:-1 catchup="default" catchup-days="7" catchup-source="plugin://' + plugin_id + '/?action=iptsc_play_stream&id=' + str(channels_list[number]['id']) + '&catchup_start_ts={utc}&catchup_end_ts={utcend}" tvg-chno="' + str(number) + '" tvg-id="' + channels_list[number]['name'] + '" ' + radio + ' tvh-epg="0" tvg-logo="' + logo + '",' + channels_list[number]['name']
                     else:
-                        line = '#EXTINF:-1 catchup="append" catchup-days="7" catchup-source="&catchup_start_ts={utc}&catchup_end_ts={utcend}" tvg-chno="' + str(number) + '" tvg-id="' + channels_list[number]['name'] + '" tvh-epg="0" tvg-logo="' + logo + '",' + channels_list[number]['name']
+                        line = '#EXTINF:-1 catchup="append" catchup-days="7" catchup-source="&catchup_start_ts={utc}&catchup_end_ts={utcend}" tvg-chno="' + str(number) + '" tvg-id="' + channels_list[number]['name'] + '" ' + radio + ' tvh-epg="0" tvg-logo="' + logo + '",' + channels_list[number]['name']
                 else:
-                    line = '#EXTINF:-1 tvg-chno="' + str(number) + '" tvg-id="' + channels_list[number]['name'] + '" tvh-epg="0" tvg-logo="' + logo + '",' + channels_list[number]['name']                    
+                    line = '#EXTINF:-1 tvg-chno="' + str(number) + '" tvg-id="' + channels_list[number]['name'] + '" ' + radio + ' tvh-epg="0" tvg-logo="' + logo + '",' + channels_list[number]['name']
                 file.write(bytearray((line + '\n').encode('utf-8')))
                 line = 'plugin://' + plugin_id + '/?action=iptsc_play_stream&id=' + str(channels_list[number]['id'])
                 file.write(bytearray((line + '\n').encode('utf-8')))

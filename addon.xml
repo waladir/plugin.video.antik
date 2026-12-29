@@ -1,4 +1,4 @@
-﻿<addon id="plugin.video.antik" name="Antik TV" provider-name="waladir" version="1.2.1">
+﻿<addon id="plugin.video.antik" name="Antik TV" provider-name="waladir" version="1.2.2">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
     <import addon="script.module.requests" version="2.18.4"/>
@@ -31,6 +31,10 @@ Další informace a podporu najdete na fóru www.xbmc-kodi.cz (https://www.xbmc-
     <platform>all</platform>
     <source>https://github.com/waladir/plugin.video.antik</source>
     <news>
+v1.2.2 (29.12.2026)
+- doplnění tagu u rádií v playlistu
+- úprava přehrávání live streamu
+
 v1.2.1 (13.12.2026)
 - úprava přehrávání archivu, která řeší problémy s přetáčením (od RikudouSage)
 
@@ -44,13 +48,6 @@ v1.2.0 (25.11.2026)
 
 v1.1.9 (5.11.2026)
 - oprava přehrávání archivu
-
-v1.1.8 (13.10.2026)
-- úprava posílání cookies (Kodi 22)
-
-v1.1.7 (9.8.2026)
-- rozšíření počtu dnů pro generování EPG (20/14)
-- možnost filtrování kanálů pro EPG
    </news>
     <assets>
         <icon>icon.jpg</icon>
